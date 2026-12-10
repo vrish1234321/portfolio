@@ -1,0 +1,131 @@
+import GameEnvBackground from '@assets/js/GameEnginev1.1/essentials/GameEnvBackground.js';
+import Player from '@assets/js/GameEnginev1.1/essentials/Player.js';
+import Barrier from '@assets/js/GameEnginev1.1/essentials/Barrier.js';
+import Coin from '@assets/js/GameEnginev1.1/Coin.js';
+import Enemy from '@assets/js/GameEnginev1.1/essentials/Enemy.js';
+
+class ResettingEnemy extends Enemy {
+  constructor(data, gameEnv) {
+    super(data, gameEnv);
+    this.resetCooldownUntil = 0;
+  }
+
+  handleCollisionEvent() {
+    if (performance.now() < this.resetCooldownUntil) return;
+    this.resetCooldownUntil = performance.now() + 800;
+
+    const player = this.gameEnv.gameObjects.find((gameObject) =>
+      gameObject instanceof Player ||
+      String(gameObject?.id || '').toLowerCase().includes('player')
+    );
+
+    if (!player) return;
+
+    const initPosition = player.spriteData?.INIT_POSITION || { x: 80, y: 300 };
+    const isPercentage = initPosition.x >= 0 && initPosition.x <= 1 &&
+      initPosition.y >= 0 && initPosition.y <= 1;
+
+    player.position.x = isPercentage
+      ? initPosition.x * this.gameEnv.innerWidth
+      : initPosition.x;
+    player.position.y = isPercentage
+      ? initPosition.y * this.gameEnv.innerHeight
+      : initPosition.y;
+    player.velocity.x = 0;
+    player.velocity.y = 0;
+    player.pressedKeys = {};
+  }
+}
+
+class GameLevelPlatform {
+  static displayName = "Rishika Platformer";
+
+  constructor(gameEnv) {
+    const path = gameEnv.path;
+
+    const player = {
+      id: "Player",
+      name: "JEFF",
+      greeting: "Collect every coin.",
+      src: `${path}/images/projects/gamify/steve.png`,
+      SCALE_FACTOR: 8,
+      STEP_FACTOR: 800,
+      ANIMATION_RATE: 20,
+      GRAVITY: true,
+      INIT_POSITION: { x: 80, y: 300 },
+      pixels: { width: 128, height: 256 },
+      orientation: { rows: 8, columns: 4 },
+      down: { row: 0, start: 0, columns: 3 },
+      left: { row: 5, start: 0, columns: 3 },
+      right: { row: 7, start: 0, columns: 3 },
+      up: { row: 3, start: 0, columns: 3 },
+      hitbox: { widthPercentage: 0.45, heightPercentage: 0.2 },
+      keypress: { up: 87, left: 65, down: 83, right: 68 }
+    };
+
+    const enemy = {
+      id: "Alien",
+      greeting: "Enemy",
+      src: `${path}/images/projects/gamify/creepa.png`,
+      SCALE_FACTOR: 12,
+      ANIMATION_RATE: 25,
+      INIT_POSITION: { x: 600, y: 380 },
+      pixels: { width: 1600, height: 1200 },
+      orientation: { rows: 1, columns: 2 },
+      down: { row: 0, start: 0, columns: 2 },
+      left: { row: 0, start: 0, columns: 2 },
+      right: { row: 0, start: 0, columns: 2 },
+      hitbox: { widthPercentage: 0.4, heightPercentage: 0.4 },
+      walkingArea: { xMin: 500, xMax: 900, yMin: 300, yMax: 500 },
+      speed: 1,
+      direction: { x: 1, y: 0 }
+    };
+
+    const coinPositions = [
+      { x: 0.12, y: 0.30 },
+      { x: 0.28, y: 0.30 },
+      { x: 0.44, y: 0.20 },
+      { x: 0.60, y: 0.30 },
+      { x: 0.76, y: 0.20 }
+    ];
+
+    this.classes = [
+      {
+        class: GameEnvBackground,
+        data: {
+          name: "Alien Planet",
+          src: `${path}/images/gamebuilder/alien_planet.jpg`
+        }
+      },
+      {
+        class: Barrier,
+        data: { id: "floor", x: 0, y: 0.92, width: 1, height: 0.08, visible: false }
+      },
+      {
+        class: Barrier,
+        data: { id: "platform-1", x: 0.08, y: 0.62, width: 0.24, height: 0.05, color: "rgba(120, 72, 32, 0.9)" }
+      },
+      {
+        class: Barrier,
+        data: { id: "platform-2", x: 0.38, y: 0.48, width: 0.24, height: 0.05, color: "rgba(120, 72, 32, 0.9)" }
+      },
+      {
+        class: Barrier,
+        data: { id: "platform-3", x: 0.68, y: 0.62, width: 0.24, height: 0.05, color: "rgba(120, 72, 32, 0.9)" }
+      },
+      { class: Player, data: player },
+      { class: ResettingEnemy, data: enemy },
+      ...coinPositions.map((position, index) => ({
+        class: Coin,
+        data: {
+          id: `coin-${index + 1}`,
+          INIT_POSITION: { x: position.x * gameEnv.innerWidth, y: position.y * gameEnv.innerHeight },
+          SCALE_FACTOR: 18,
+          value: 1
+        }
+      }))
+    ];
+  }
+}
+
+export default GameLevelPlatform;
