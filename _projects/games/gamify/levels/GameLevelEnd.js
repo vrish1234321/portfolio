@@ -1,11 +1,182 @@
 import GamEnvBackground from '@assets/js/GameEnginev1.1/essentials/GameEnvBackground.js';
 import BackgroundParallax from '@assets/js/GameEnginev1.1/essentials/BackgroundParallax.js';
 import Player from '@assets/js/GameEnginev1.1/essentials/Player.js';
+import GameObject from '@assets/js/GameEnginev1.1/essentials/GameObject.js';
 import Npc from '@assets/js/GameEnginev1.1/essentials/Npc.js';
 import Game from '@assets/js/GameEnginev1.1/essentials/Game.js';
 import Enemy from '@assets/js/GameEnginev1.1/essentials/Enemy.js';
 import Collectible from '@assets/js/GameEnginev1.1/essentials/Collectible.js';
 import DialogueSystem from '@assets/js/GameEnginev1.1/essentials/DialogueSystem.js';
+
+const WATER_DROPLET_COUNT = 100;
+const WATER_DROPLET_SIZE = 22;
+
+class WaterDropletField extends GameObject {
+  constructor(data, gameEnv) {
+    super(gameEnv);
+    this.droplets = [];
+    this.collectedCount = 0;
+    this.pointer = { x: 0, y: 0, active: false };
+    this.originalCursor = gameEnv.container.style.cursor;
+    this.lastUpdatedAt = performance.now();
+    this._boundHandlePointerMove = this.handlePointerMove.bind(this);
+    this._boundHandlePointerLeave = this.handlePointerLeave.bind(this);
+    gameEnv.container.style.cursor = 'crosshair';
+    gameEnv.container.addEventListener('pointermove', this._boundHandlePointerMove);
+    gameEnv.container.addEventListener('pointerleave', this._boundHandlePointerLeave);
+
+    this.counter = document.createElement('div');
+    this.counter.setAttribute('role', 'status');
+    this.counter.setAttribute('aria-live', 'polite');
+    Object.assign(this.counter.style, {
+      position: 'absolute',
+      top: '12px',
+      left: '12px',
+      zIndex: '1200',
+      padding: '10px 14px',
+      borderRadius: '8px',
+      background: 'rgba(0, 0, 0, 0.82)',
+      color: '#ffffff',
+      font: 'bold 16px sans-serif',
+      pointerEvents: 'none'
+    });
+    gameEnv.container.appendChild(this.counter);
+
+    for (let index = 0; index < WATER_DROPLET_COUNT; index += 1) {
+      const column = index % 10;
+      const row = Math.floor(index / 10);
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 45 + Math.random() * 65;
+      const element = document.createElement('img');
+      element.src = data.src;
+      element.alt = '';
+      element.setAttribute('aria-hidden', 'true');
+      element.draggable = false;
+      Object.assign(element.style, {
+        position: 'absolute',
+        left: '0px',
+        top: '0px',
+        width: `${WATER_DROPLET_SIZE}px`,
+        height: `${WATER_DROPLET_SIZE}px`,
+        objectFit: 'contain',
+        zIndex: '6',
+        pointerEvents: 'none'
+      });
+      gameEnv.container.appendChild(element);
+      this.droplets.push({
+        column,
+        row,
+        x: 0,
+        y: 0,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        element,
+        collected: false,
+        initialized: false
+      });
+    }
+
+    this.resize();
+    this.updateCounter();
+  }
+
+  resize() {
+    for (const droplet of this.droplets) {
+      if (!droplet.initialized) {
+        droplet.x = this.gameEnv.innerWidth * (0.05 + droplet.column * 0.1);
+        droplet.y = this.gameEnv.innerHeight * (0.14 + droplet.row * 0.08);
+        droplet.initialized = true;
+      }
+      droplet.x = Math.max(
+        WATER_DROPLET_SIZE / 2,
+        Math.min(this.gameEnv.innerWidth - WATER_DROPLET_SIZE / 2, droplet.x)
+      );
+      droplet.y = Math.max(
+        WATER_DROPLET_SIZE / 2,
+        Math.min(this.gameEnv.innerHeight - WATER_DROPLET_SIZE / 2, droplet.y)
+      );
+      droplet.element.style.left = `${droplet.x - WATER_DROPLET_SIZE / 2}px`;
+      droplet.element.style.top = `${droplet.y - WATER_DROPLET_SIZE / 2}px`;
+    }
+  }
+
+  update() {
+    if (this.collectedCount >= WATER_DROPLET_COUNT) return;
+
+    const now = performance.now();
+    const deltaSeconds = Math.min((now - this.lastUpdatedAt) / 1000, 0.05);
+    this.lastUpdatedAt = now;
+
+    for (const droplet of this.droplets) {
+      if (droplet.collected) continue;
+
+      droplet.x += droplet.vx * deltaSeconds;
+      droplet.y += droplet.vy * deltaSeconds;
+
+      const halfSize = WATER_DROPLET_SIZE / 2;
+      if (droplet.x < halfSize || droplet.x > this.gameEnv.innerWidth - halfSize) {
+        droplet.x = Math.max(halfSize, Math.min(this.gameEnv.innerWidth - halfSize, droplet.x));
+        droplet.vx *= -1;
+      }
+      if (droplet.y < halfSize || droplet.y > this.gameEnv.innerHeight - halfSize) {
+        droplet.y = Math.max(halfSize, Math.min(this.gameEnv.innerHeight - halfSize, droplet.y));
+        droplet.vy *= -1;
+      }
+
+      droplet.element.style.left = `${droplet.x - halfSize}px`;
+      droplet.element.style.top = `${droplet.y - halfSize}px`;
+    }
+
+    this.collectAtPointer();
+  }
+
+  handlePointerMove(event) {
+    const bounds = this.gameEnv.container.getBoundingClientRect();
+    this.pointer.x = event.clientX - bounds.left;
+    this.pointer.y = event.clientY - bounds.top;
+    this.pointer.active = true;
+    this.collectAtPointer();
+  }
+
+  handlePointerLeave() {
+    this.pointer.active = false;
+  }
+
+  collectAtPointer() {
+    if (!this.pointer.active) return;
+
+    const catchRadius = 30;
+    for (const droplet of this.droplets) {
+      if (droplet.collected) continue;
+      if (Math.hypot(droplet.x - this.pointer.x, droplet.y - this.pointer.y) > catchRadius) {
+        continue;
+      }
+
+      droplet.collected = true;
+      droplet.element.remove();
+      this.collectedCount += 1;
+      this.updateCounter();
+    }
+  }
+
+  draw() {}
+
+  updateCounter() {
+    this.counter.textContent = this.collectedCount === WATER_DROPLET_COUNT
+      ? 'You win! All 100 water droplets caught - game complete!'
+      : `Move your cursor over droplets: ${this.collectedCount} / ${WATER_DROPLET_COUNT}`;
+  }
+
+  destroy() {
+    for (const droplet of this.droplets) droplet.element.remove();
+    this.counter.remove();
+    this.gameEnv.container.removeEventListener('pointermove', this._boundHandlePointerMove);
+    this.gameEnv.container.removeEventListener('pointerleave', this._boundHandlePointerLeave);
+    this.gameEnv.container.style.cursor = this.originalCursor;
+    const index = this.gameEnv.gameObjects.indexOf(this);
+    if (index !== -1) this.gameEnv.gameObjects.splice(index, 1);
+  }
+}
 
 class GameLevelEnd {
   constructor(gameEnv) {
@@ -40,7 +211,7 @@ class GameLevelEnd {
         zIndex: 1  // Use positive z-index but keep it low
     };
     
-    const image_src_end = path + "/images/projects/gamify/TransparentEnd.png";
+    const image_src_end = path + "/images/projects/gamify/HOLI.jpg";
     const image_data_end = {
         name: 'end',
         id: 'end-background',
@@ -482,11 +653,10 @@ class GameLevelEnd {
     this.classes = [
       { class: BackgroundParallax, data: image_data_parallax },  // Add parallax background first
       { class: GamEnvBackground, data: image_data_end },         // Then regular background
-      { class: Player, data: sprite_data_steve },
-      { class: Npc, data: sprite_data_endship },
-      { class: Collectible, data: sprite_data_eye },
-      { class: Player, data: sprite_data_alex },
-      { class: Enemy, data: sprite_data_enemy }
+      {
+        class: WaterDropletField,
+        data: { src: `${path}/images/projects/gamify/water-droplet.webp` }
+      }
     ];
     
     if (this.gameEnv) {
@@ -494,12 +664,6 @@ class GameLevelEnd {
     this.gameEnv.gameControl = gameEnv.gameControl;
     this.gameEnv.game = gameEnv.game;
     }
-    // Create eye counter UI
-    this.createEyeCounter();
-    
-    // Create the standalone stopwatch - wait for the stats container to be available
-    setTimeout(() => this.createStandaloneStopwatch(), 100);
-    
     // Make sure the game environment is properly set up
     if (this.gameEnv) {
         this.gameEnv.gameControl = gameEnv.gameControl;

@@ -171,7 +171,22 @@ class GameEnv {
 
 
     resize() {
-        this.create();
+        const containerWidth = this.gameContainer?.clientWidth;
+        const containerHeight = this.gameContainer?.clientHeight;
+
+        if (containerWidth > 0) {
+            this.innerWidth = containerWidth;
+        } else if (this.game?.environment?.innerWidth === undefined) {
+            this.innerWidth = window.innerWidth;
+        }
+
+        if (containerHeight > 0) {
+            this.innerHeight = containerHeight;
+        } else if (this.game?.environment?.innerHeight === undefined) {
+            this.innerHeight = window.innerHeight - this.top - this.bottom;
+        }
+
+        this.size();
     }
 
  

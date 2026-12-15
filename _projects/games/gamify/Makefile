@@ -80,6 +80,13 @@ assets:
 	@
 	@# Images
 	@if [ -d "images" ]; then mkdir -p $(IMAGES_DEST); cp -r images/* $(IMAGES_DEST)/ 2>/dev/null || true; fi
+	@if [ -f "RISHIKA/IMAGES/HOLI.jpg" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/HOLI.jpg" "$(IMAGES_DEST)/HOLI.jpg"; fi
+	@if [ -f "RISHIKA/IMAGES/vectorwithmoon.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/vectorwithmoon.png" "$(IMAGES_DEST)/vectorwithmoon.png"; fi
+	@if [ -f "RISHIKA/IMAGES/vectorwitmoon.jpg" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/vectorwitmoon.jpg" "$(IMAGES_DEST)/vectorwitmoon.jpg"; fi
+	@if [ -f "RISHIKA/IMAGES/SHREK.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/SHREK.png" "$(IMAGES_DEST)/Shrek.png"; fi
+	@if [ -f "RISHIKA/IMAGES/LORD FARQUAD.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/LORD FARQUAD.png" "$(IMAGES_DEST)/lord-farquaad.png"; fi
+	@if [ -f "RISHIKA/IMAGES/water balloon.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/water balloon.png" "$(IMAGES_DEST)/water-balloon.png"; fi
+	@if [ -f "RISHIKA/IMAGES/water droplet.webp" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/water droplet.webp" "$(IMAGES_DEST)/water-droplet.webp"; fi
 	@if [ -f "favicon.png" ]; then mkdir -p $(IMAGES_DEST); cp favicon.png $(IMAGES_DEST)/favicon.png; fi
 	@
 	@# Native Jekyll SASS processing

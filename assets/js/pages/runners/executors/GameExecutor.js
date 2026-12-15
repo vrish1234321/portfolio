@@ -108,7 +108,7 @@ export class GameExecutor {
       const levelClass = gameLevelClasses[index];
       const option = document.createElement('option');
       option.value = String(index);
-      option.textContent = this.getLevelOptionLabel(levelClass, index);
+      option.textContent = `Level ${index + 1}: ${this.getLevelOptionLabel(levelClass, index)}`;
       this.levelSelect.appendChild(option);
     }
 
@@ -184,9 +184,15 @@ export class GameExecutor {
       }
 
       this.gameControl.currentLevelIndex = levelIndex;
-      this.gameControl.transitionToLevel();
-      this.levelSelect.disabled = false;
-      this.updateStatus('Switched to ' + label);
+      try {
+        this.gameControl.transitionToLevel();
+        this.updateStatus('Switched to ' + label);
+      } catch (error) {
+        console.error('Game level transition failed:', error);
+        this.updateStatus(`Error switching levels: ${error.message}`);
+      } finally {
+        this.levelSelect.disabled = this.gameControl.levelClasses.length <= 1;
+      }
     }, 250);
   }
 
@@ -341,6 +347,10 @@ export class GameExecutor {
         ) {
           this.gameControl.currentLevelIndex = resolvedLevelIndex;
           this.gameControl.transitionToLevel();
+        }
+
+        if (this.levelSelect) {
+          this.levelSelect.disabled = gameLevelClasses.length <= 1;
         }
 
         this.updateStatus('Running');
