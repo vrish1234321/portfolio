@@ -236,7 +236,7 @@ class GameLevelWater {
       {
         id: 'Vector',
         greeting: 'Lets see if you could defeat us now.',
-        src: path + "/images/projects/gamify/vectorwitmoon.jpg",
+        src: path + "/images/projects/gamify/vectorwithmoon.png",
         pixels: { width: 968, height: 635 },
         SCALE_FACTOR: 6,
         INIT_POSITION: { x: width * 0.18, y: height * 0.28 },

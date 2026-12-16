@@ -81,6 +81,8 @@ assets:
 	@# Images
 	@if [ -d "images" ]; then mkdir -p $(IMAGES_DEST); cp -r images/* $(IMAGES_DEST)/ 2>/dev/null || true; fi
 	@if [ -f "RISHIKA/IMAGES/HOLI.jpg" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/HOLI.jpg" "$(IMAGES_DEST)/HOLI.jpg"; fi
+	@if [ -f "RISHIKA/IMAGES/MATER.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/MATER.png" "$(IMAGES_DEST)/MATER.png"; fi
+	@if [ -f "RISHIKA/IMAGES/LIGHTNING MC QUEEN.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/LIGHTNING MC QUEEN.png" "$(IMAGES_DEST)/LIGHTNING-MC-QUEEN.png"; fi
 	@if [ -f "RISHIKA/IMAGES/vectorwithmoon.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/vectorwithmoon.png" "$(IMAGES_DEST)/vectorwithmoon.png"; fi
 	@if [ -f "RISHIKA/IMAGES/vectorwitmoon.jpg" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/vectorwitmoon.jpg" "$(IMAGES_DEST)/vectorwitmoon.jpg"; fi
 	@if [ -f "RISHIKA/IMAGES/SHREK.png" ]; then mkdir -p $(IMAGES_DEST); cp "RISHIKA/IMAGES/SHREK.png" "$(IMAGES_DEST)/Shrek.png"; fi

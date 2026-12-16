@@ -136,18 +136,18 @@ export const gameLevelClasses = [
 ];
 ```
 
-An array is an ordered list. The game uses this order for its level menu and for moving forward. The first two entries use the same platformer class, but it chooses a different enemy for Level 2. Level 5 is the final level; there is no Level 6 in this array.
+An array is an ordered list. The game uses this order for its level menu and for moving forward. The first two entries use the same platformer class, but it chooses a different enemy for Level 2. Level 6 is the final level.
 
 ### Files used by the active game
 
 - **`levels/GameLevelPlatform.js` — Levels 1 and 2.** Builds the platform stages from a background, floor/platform barriers, a player, an enemy, and coins. It creates health bars and a score display, handles Space-bar projectiles, and checks for victory or defeat. Its `ResettingEnemy` class extends the engine's enemy and sends the player back to the starting position after a collision. Level 1 uses Farquaad; Level 2 uses Vector and water-balloon-shaped projectiles.
-- **`levels/GameLevelWater.js` — Level 3.** Builds the water-themed stage with the player, a portal NPC, coins, and three enemies. The `PatrolEnemy` class gives enemies different movement patterns. Space throws paintballs, B throws water balloons, and the level updates health and coin displays. Reaching the coin target or running out of health pauses the level. Talking to the Java portal NPC can launch the Star Wars side game.
-- **`levels/GameLevelDesert.js` — Level 4, the water-balloon challenge.** Despite the filename, its display name is “Water Balloon.” It counts 100 balloon clicks, animates 100 droplets bursting outward, waits for the animation, then tells `GameControl` to move to Level 5.
-- **`levels/GameLevelEnd.js` — Level 5, the final droplet challenge.** Uses `HOLI.jpg` for the main background and creates 100 droplet images. Each gets a position and direction; the update method moves them and bounces them off the edges. Pointer movement catches droplets near the cursor and updates the counter. Catching all 100 displays the win message. The active objects in this level are the backgrounds and `WaterDropletField`; older character, portal, eye-counter, and timer code still in the file is not connected to the active level setup.
+- **`levels/GameLevelWater.js` — Level 3.** Builds the water-themed stage with the player, a portal NPC, coins, and three enemies. The `PatrolEnemy` class gives enemies different movement patterns. Space throws paintballs, B throws water balloons, and the level updates health and coin displays. Reaching the coin target or running out of health pauses the level. The Java portal NPC can also launch Star Wars.
+- **`levels/GameLevelStarWars.js` — Level 4, Star Wars.** A standalone level available from the main level menu, with a large circular track over `HOLI.jpg`. Mater is controlled with WASD; Lightning McQueen is an NPC controlled with the arrow keys and gives a greeting when touched.
+- **`levels/GameLevelDesert.js` — Level 5, the water-balloon challenge.** Despite the filename, its display name is “Water Balloon.” It counts 100 balloon clicks, animates 100 droplets bursting outward, waits for the animation, then tells `GameControl` to move to Level 6.
+- **`levels/GameLevelEnd.js` — Level 6, the final droplet challenge.** Uses `HOLI.jpg` for the main background and creates 100 droplet images. Each gets a position and direction; the update method moves them and bounces them off the edges. Pointer movement catches droplets near the cursor and updates the counter. Catching all 100 displays the win message. The active objects in this level are the backgrounds and `WaterDropletField`; older character, portal, eye-counter, and timer code still in the file is not connected to the active level setup.
 
 ### Other level and mini-game files
 
-- **`levels/GameLevelStarWars.js` — side game for Level 3.** Creates an AT-AT background, a snowspeeder player, a turret NPC, and two projectile objects. It is launched by interacting with the portal NPC in `GameLevelWater.js`; it is not one of the five main levels. The snowspeeder is configured to move with W, A, S, and D.
 - **`levels/GameLevelOverworld.js` — older Minecraft-style hub.** Contains Steve, a villager, a Creeper, movement/collision behavior, and a small platformer launched by the villager. It is not in the active level list.
 - **`levels/PlatformerMini.js` — standalone mini-platformer experiment.** Draws its own canvas and implements player movement, jumping and gravity, platforms, an enemy, a chicken NPC, and a sword collectible. This file is not imported by the active level list; `GameLevelOverworld.js` contains its own embedded mini-platformer code.
 - **`RISHIKA/LEVELS` — saved earlier draft.** This is an older platformer version kept as a reference. The active game imports the files in `levels/`, not this draft.
@@ -223,7 +223,7 @@ if (clickCount === REQUIRED_CLICKS) {
 | `new Map()` | Creates a collection that stores values by key. The water level uses it to find a health bar for a particular enemy. |
 | `Number(value)` / `String(value)` | Convert a value into a number or text. |
 | `Math.min()` / `Math.max()` | Pick the smaller or larger number; together they can keep a position inside the game area. |
-| `Math.hypot(x, y)` | Calculates the straight-line distance from horizontal and vertical differences; Level 5 uses it to check cursor distance. |
+| `Math.hypot(x, y)` | Calculates the straight-line distance from horizontal and vertical differences; Level 6 uses it to check cursor distance. |
 | `Math.random()` | Returns a random number, used to vary droplet direction and speed. |
 | `Date.now()` / `performance.now()` | Read the current time. `performance.now()` is useful for measuring short animation or movement intervals. |
 | `setInterval()` / `clearInterval()` | Start or stop a function that repeats on a timer. |
@@ -272,9 +272,9 @@ Methods are named jobs inside a class. These are the jobs used most often in thi
 | `draw()` | Paints an object or scene onto the game canvas. `WaterDropletField.draw()` is empty because its droplets are regular webpage images instead. |
 | `resize()` | Adjusts an object when the playable area changes size. |
 | `destroy()` | Cleans up a level: removes its page elements, timers, and event listeners. |
-| `handleTargetClick()` | Adds a click to the Level 4 balloon counter and starts the burst at 100. |
+| `handleTargetClick()` | Adds a click to the Level 5 balloon counter and starts the burst at 100. |
 | `burstIntoDroplets()` | Creates the burst animation's 100 temporary droplet images. |
-| `handlePointerMove()` / `collectAtPointer()` | Tracks the cursor and checks whether it is close enough to catch droplets in Level 5. |
+| `handlePointerMove()` / `collectAtPointer()` | Tracks the cursor and checks whether it is close enough to catch droplets in Level 6. |
 | `updateCounter()` | Writes the current droplet count or the final win message on screen. |
 | `patrol()` | Moves a Level 3 enemy along its chosen movement pattern. |
 | `handlePaintballKeyDown()` / `throwProjectile()` | Responds to a firing key and creates a projectile. |
@@ -287,7 +287,7 @@ Some larger files contain extra helper methods:
 
 - In `GameLevelPlatform.js`, `updateHealthDisplay()` and `updateEnemyHealthDisplay()` redraw the health bars. `throwPaintball()` creates one projectile; `updatePaintballs()` moves it and checks for hits.
 - In `GameLevelWater.js`, `createHealthWidget()` makes a health bar and `updateHealthWidget()` changes its value and color. `PatrolEnemy.collisionChecks()` and `handleCollisionEvent()` detect and respond to collisions.
-- In `GameLevelEnd.js`, the active droplet methods are described above. The older `createDOMPortal()`, `showCompletionMessage()`, stopwatch, eye-counter, and points/balance methods belong to a previous version of the level. They are still in the file but are not called by the current Level 5 setup.
+- In `GameLevelEnd.js`, the active droplet methods are described above. The older `createDOMPortal()`, `showCompletionMessage()`, stopwatch, eye-counter, and points/balance methods belong to a previous version of the level. They are still in the file but are not called by the current Level 6 setup.
 - In `PlatformerMini.js` and the mini-game nested in `GameLevelOverworld.js`, `loadImages()` prepares pictures, `start()` creates the mini-game canvas and begins play, `stop()` removes it, `update()` handles movement and collisions, and `draw()` paints the scene. The mini-game also has dialogue and death-screen helpers.
 - In `GameLevelOverworld.js`, `canMoveTo()` keeps the player inside the screen; the Creeper's `checkPlayerCollision()`, `updatePosition()`, and `explode()` handle its movement and collision; the villager's `interact()` opens dialogue and can start the mini-game.
 - `GameLevelStarWars.js` mainly builds its background, snowspeeder, turret, and projectile objects in its constructor.

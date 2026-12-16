@@ -102,6 +102,45 @@ export class LevelSystem {
             ]
         });
 
+        // Level 4: Combined tile mechanics
+        this.levels.push({
+            name: "Level 4: Final Push",
+            gridSize: [15, 10],
+            borders: [
+                // Final challenge area
+                {x: 2, y: 3, directions: ['e']},
+                {x: 3, y: 3, directions: ['e', 'w']},
+                {x: 4, y: 3, directions: ['e', 'w']},
+                {x: 5, y: 3, directions: ['e', 'w']},
+                {x: 6, y: 3, directions: ['e', 'w']},
+                {x: 7, y: 3, directions: ['w']},
+                {x: 2, y: 4, directions: ['e']},
+                {x: 3, y: 4, directions: ['e', 'w']},
+                {x: 4, y: 4, directions: ['e', 'w']},
+                {x: 5, y: 4, directions: ['e', 'w']},
+                {x: 6, y: 4, directions: ['e', 'w']},
+                {x: 7, y: 4, directions: ['w']},
+                {x: 2, y: 5, directions: ['e']},
+                {x: 3, y: 5, directions: ['e', 'w']},
+                {x: 4, y: 5, directions: ['e', 'w']},
+                {x: 5, y: 5, directions: ['e', 'w']},
+                {x: 6, y: 5, directions: ['e', 'w']},
+                {x: 7, y: 5, directions: ['w']},
+                {x: 2, y: 6, directions: ['e']},
+                {x: 3, y: 6, directions: ['e', 'w']},
+                {x: 4, y: 6, directions: ['e', 'w']},
+                {x: 5, y: 6, directions: ['e', 'w']},
+                {x: 6, y: 6, directions: ['e', 'w']},
+                {x: 7, y: 6, directions: ['w']},
+            ],
+            tiles: [
+                {x: 3, y: 5, state: 7, direction: 'north'}, // Key
+                {x: 4, y: 5, state: 2, direction: 'east'}, // Pusher
+                {x: 6, y: 6, state: 3, direction: 'north'}, // Heavy Block
+                {x: 12, y: 5, state: 8, direction: 'north'}, // Door
+            ]
+        });
+
         console.log(`Initialized ${this.levels.length} levels`);
     }
 

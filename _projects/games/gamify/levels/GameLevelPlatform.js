@@ -250,7 +250,7 @@ class GameLevelPlatform {
         ? "I'm Vector! Lord Farquaad might go easy with you but I won't :) !"
         : "I'm Lord Farquaad! I won't let you collect all the coins so easily :) !",
       src: this.isLevel2
-        ? `${path}/images/projects/gamify/vectorwitmoon.jpg`
+        ? `${path}/images/projects/gamify/vectorwithmoon.png`
         : `${path}/images/projects/gamify/lord-farquaad.png`,
       SCALE_FACTOR: this.isLevel2 ? 5 : 8,
       ANIMATION_RATE: 25,
